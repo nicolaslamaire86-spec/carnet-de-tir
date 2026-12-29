@@ -25,3 +25,6 @@ Version 0.2 — prototype à tester.
 
 
 Version 0.4 : suppression de l’ancienne barre de boutons dans le compte rendu, correction du bouton d’impression et renouvellement du cache hors connexion.
+
+
+Version 0.5 : génération du PDF directement dans l'application, puis partage iOS pour enregistrer dans Fichiers. Le PDF inclut les informations de séance et les photos lisibles. Le choix de photos n'impose plus l'appareil photo : iOS peut proposer Photothèque, Prendre une photo ou Parcourir.
