@@ -1,32 +1,24 @@
-# Carnet de tir — prototype PWA
+# Carnet de tir — version 0.2
 
-## Contenu
-- `index.html` : application
-- `manifest.webmanifest` : métadonnées d'installation
-- `sw.js` : cache hors connexion
-- `icon-192.png` et `icon-512.png` : icônes
+## Mise à jour GitHub Pages
+Remplacer les fichiers du dépôt par les fichiers de cette archive. Conserver les fichiers à la racine (notamment index.html). Ne jamais publier de données réelles de séances, photos ou coordonnées personnelles.
 
-## Installation sur iPhone
-Cette application doit être publiée sur une adresse HTTPS pour que le mode PWA et le service worker fonctionnent.
-1. Publier le contenu de ce dossier sur un hébergement statique HTTPS (par exemple GitHub Pages).
-2. Ouvrir l'adresse dans Safari sur l'iPhone.
-3. Toucher Partager > Sur l'écran d'accueil > Ajouter.
-4. Ouvrir ensuite Carnet de tir depuis son icône.
+## Utilisation PDF sur iPhone
+Dans une séance, utiliser « Générer le PDF ». Le compte rendu s’ouvre dans un nouvel onglet. Toucher « Imprimer / Enregistrer en PDF », puis dans la feuille d’impression iOS ouvrir l’aperçu PDF (écarter deux doigts sur l’aperçu si nécessaire), puis Partager > Enregistrer dans Fichiers. Le PDF est créé par la fonction d’impression iOS ; ce n’est pas une génération PDF native intégrée.
 
-## Fonctions du prototype
-- Répertoires de tireurs, armes/calibres et destinataires.
-- Création et modification de séances.
-- Saisie des coups par tireur et arme.
-- Ajout de photos dans les données locales.
-- Aperçu imprimable du compte rendu et impression / enregistrement PDF via iOS.
-- Export et import manuel de sauvegarde JSON.
+## Préparer un e-mail
+« Préparer l’e-mail » ouvre l’application de messagerie avec les destinataires enregistrés, l’objet et le texte préremplis. Pour joindre le compte rendu, il faut d’abord enregistrer le PDF dans Fichiers, puis le joindre manuellement au message. L’application ne peut pas ajouter automatiquement une pièce jointe au brouillon mailto.
 
-## Limites à connaître
-- Les données sont stockées dans le stockage local du navigateur sur cet iPhone. Elles peuvent être effacées par iOS ou lors d'une suppression des données Safari : exportez régulièrement une sauvegarde.
-- La sauvegarde iCloud automatique n'est pas incluse dans ce prototype. L'export JSON peut être enregistré manuellement dans iCloud Drive via l'app Fichiers.
-- L'envoi direct d'un e-mail avec pièce jointe n'est pas automatisé dans ce prototype. Le PDF est préparé via l'impression/partage iOS ; vous pouvez ensuite le joindre à un e-mail.
-- Les destinataires sont enregistrés, mais la sélection de destinataires et l'envoi intégré restent à développer.
-- Ce prototype est un point de départ à tester, pas une version finale certifiée. Faites une sauvegarde avant toute mise à jour.
+## Données
+Les données restent dans le stockage local du navigateur sur cet iPhone. Cette mise à jour conserve la même clé de stockage que la version 0.1. Par précaution, exporter une sauvegarde JSON avant toute mise à jour. La sauvegarde iCloud automatique n’est pas incluse ; enregistrer manuellement les exports dans iCloud Drive.
 
-## Confidentialité
-Les informations restent sur l'appareil tant que l'utilisateur n'exporte pas ou ne partage pas les fichiers. Ne saisissez que les données personnelles nécessaires et protégez l'accès à l'iPhone.
+## Fonctions
+- Répertoires tireurs, armes/calibres et destinataires.
+- Création, modification et historique des séances.
+- Nombre de coups par tireur et arme.
+- Photos et observations.
+- Bouton « Générer le PDF » avec feuille d’impression iOS.
+- Préparation d’un e-mail avec les adresses enregistrées ; pièce jointe à ajouter manuellement.
+- Export/import manuel JSON.
+
+Version 0.2 — prototype à tester.
