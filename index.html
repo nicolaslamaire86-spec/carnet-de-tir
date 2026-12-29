@@ -131,10 +131,11 @@ function openReport(s){
  let overlay=document.getElementById('reportOverlay');
  if(!overlay){overlay=document.createElement('div');overlay.id='reportOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;padding:16px;';document.body.appendChild(overlay)}
  const parsed=new DOMParser().parseFromString(reportHTML(s),'text/html');
+ parsed.querySelector('.toolbar')?.remove();
  overlay.innerHTML='<div id="reportActions" style="position:sticky;top:0;background:#172536;padding:12px;display:flex;gap:8px;margin:-16px -16px 18px;z-index:2"><button id="reportPrint" style="background:#2f6d9c;color:white;border:0;border-radius:8px;padding:10px 12px;font-weight:bold">Enregistrer en PDF</button><button id="reportBack" style="background:#e8eef3;color:#172536;border:0;border-radius:8px;padding:10px 12px;font-weight:bold">Retour au carnet</button></div><div id="reportContent">'+parsed.body.innerHTML+'</div>';
  const reportStyle=document.createElement('style');reportStyle.id='reportViewStyle';reportStyle.textContent=parsed.querySelector('style')?.textContent||'';document.head.appendChild(reportStyle);
  const style=document.createElement('style');style.id='reportPrintStyle';style.textContent='@media print{body>*:not(#reportOverlay){display:none!important}#reportOverlay{position:static!important;overflow:visible!important;padding:0!important}#reportActions{display:none!important}#reportContent{display:block!important}}';document.head.appendChild(style);
- overlay.querySelector('#reportPrint').onclick=()=>window.print();
+ overlay.querySelector('#reportPrint').onclick=()=>{try{window.focus();window.print()}catch(e){alert('L’impression n’a pas pu être ouverte. Ouvre le compte rendu dans Safari pour l’enregistrer en PDF.')}};
  overlay.querySelector('#reportBack').onclick=()=>{overlay.remove();document.getElementById('reportPrintStyle')?.remove();document.getElementById('reportViewStyle')?.remove()};
  window.scrollTo(0,0);
 }

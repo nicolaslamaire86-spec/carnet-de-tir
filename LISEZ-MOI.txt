@@ -22,3 +22,6 @@ Les données restent dans le stockage local du navigateur sur cet iPhone. Cette 
 - Export/import manuel JSON.
 
 Version 0.2 — prototype à tester.
+
+
+Version 0.4 : suppression de l’ancienne barre de boutons dans le compte rendu, correction du bouton d’impression et renouvellement du cache hors connexion.
