@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172536">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet de tir">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Carnet de tir</title>
+<style>
+:root{color-scheme:light;--navy:#172536;--blue:#2f6d9c;--ink:#172536;--muted:#667789;--bg:#f2f5f8;--line:#dce4eb;--white:#fff;--green:#16734b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 17px}
+header .top{display:flex;align-items:center;justify-content:space-between}h1{font-size:23px;margin:0}header p{margin:5px 0 0;color:#c5d2df;font-size:12px;letter-spacing:.08em}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 15px}
+.tabs button{padding:10px 4px;font-size:12px;background:#e5ebf1;color:var(--ink);border:0;border-radius:12px}.tabs button.active{background:var(--navy);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #1c34450a}
+h2{font-size:19px;margin:2px 0 13px}h3{font-size:15px;margin:12px 0 8px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6df;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+button,.button{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#e8eef3;color:var(--ink)}button.danger{background:#a83c3c}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted);font-size:13px}.item{padding:11px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.pill{display:inline-block;background:#e8f0f6;border-radius:30px;padding:4px 8px;font-size:12px;color:#31536d}
+.stat{font-size:25px;font-weight:750}.hidden{display:none!important}.checkrow{display:flex;align-items:center;gap:8px}.checkrow input{width:auto}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav.bottom span{font-size:12px;color:var(--muted)}
+.notice{background:#edf5fa;border-left:3px solid var(--blue);padding:10px;border-radius:8px;font-size:13px;color:#294b64}
+footer{padding:12px;text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:650px){.tabs button{font-size:14px;padding:13px}.photo-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Carnet de tir</h1><p>GESTION DES SÉANCES</p></div><span aria-hidden="true">▤</span></div></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="home">Accueil</button><button data-tab="session">Séance</button><button data-tab="directory">Répertoires</button><button data-tab="history">Historique</button>
+</div>
+
+<section id="home" class="panel">
+ <div class="card"><h2>Bienvenue</h2><p class="muted">Votre carnet est stocké sur cet iPhone. Aucune connexion n'est nécessaire pour saisir les informations.</p><div class="actions"><button id="newSession">＋ Nouvelle séance</button><button class="secondary" id="goHistory">Historique</button></div></div>
+ <div class="card"><h2>En bref</h2><div class="row"><div><div class="stat" id="peopleCount">0</div><div class="muted">Tireurs</div></div><div><div class="stat" id="armsCount">0</div><div class="muted">Armes</div></div><div><div class="stat" id="sessionsCount">0</div><div class="muted">Séances</div></div></div></div>
+ <div class="card"><h2>Dernière séance</h2><div id="lastSession" class="muted">Aucune séance enregistrée.</div></div>
+</section>
+
+<section id="session" class="panel hidden">
+ <div class="card"><h2 id="sessionHeading">Nouvelle séance</h2>
+  <input type="hidden" id="editingId">
+  <label for="sessionDate">Date</label><input id="sessionDate" type="date">
+  <label for="sessionPlace">Lieu</label><input id="sessionPlace" placeholder="Nom du stand">
+  <label for="sessionManager">Responsable (facultatif)</label><input id="sessionManager" placeholder="Nom du responsable">
+  <label for="sessionNotes">Observations générales</label><textarea id="sessionNotes" placeholder="Observations sur la séance…"></textarea>
+ </div>
+ <div class="card"><h2>Participants et tirs</h2><p class="muted">Ajoutez les tireurs présents, puis associez les armes utilisées et le nombre de coups consignés.</p>
+  <label for="participantSelect">Tireur</label><select id="participantSelect"></select>
+  <button id="addParticipant" class="secondary">Ajouter le tireur à la séance</button>
+  <div id="participantsList"></div>
+ </div>
+ <div class="card"><h2>Photos d'observation</h2><label for="sessionPhotos">Ajouter des photos</label><input id="sessionPhotos" type="file" accept="image/*" capture="environment" multiple>
+  <div id="photoPreview" class="photo-grid"></div><p class="muted">Les photos sont conservées dans les données locales de cette application. Évitez les images contenant des informations personnelles non nécessaires.</p>
+ </div>
+ <div class="card"><div class="row"><div><div class="muted">Total des coups</div><div class="stat" id="shotTotal">0</div></div><div><div class="muted">Participants</div><div class="stat" id="participantTotal">0</div></div></div>
+  <div class="actions"><button id="saveSession">Enregistrer la séance</button><button class="secondary" id="previewReport">Aperçu du compte rendu</button></div>
+ </div>
+</section>
+
+<section id="directory" class="panel hidden">
+ <div class="card"><h2>Tireurs</h2><label>Nom et prénom</label><input id="personName" placeholder="Nom Prénom"><div class="actions"><button id="addPerson">Ajouter le tireur</button></div><div id="peopleList"></div></div>
+ <div class="card"><h2>Armes enregistrées</h2><label>Désignation</label><input id="armName" placeholder="Désignation / marque / modèle"><div class="row"><div><label>Calibre</label><input id="armCaliber" placeholder="Ex. 9 mm"></div><div><label>Identifiant (facultatif)</label><input id="armRef" placeholder="Référence"></div></div><div class="actions"><button id="addArm">Ajouter l'arme</button></div><div id="armsList"></div></div>
+ <div class="card"><h2>Destinataires e-mail</h2><label>Nom</label><input id="recipientName" placeholder="Nom du destinataire"><label>Adresse e-mail</label><input id="recipientEmail" type="email" placeholder="adresse@exemple.fr"><div class="actions"><button id="addRecipient">Ajouter le destinataire</button></div><div id="recipientsList"></div></div>
+</section>
+
+<section id="history" class="panel hidden"><div class="card"><h2>Historique des séances</h2><div id="historyList" class="muted">Aucune séance enregistrée.</div></div>
+ <div class="card"><h2>Sauvegarde et restauration</h2><p class="muted">Exportez une copie complète de vos données, y compris les photos. Conservez ce fichier dans Fichiers ou iCloud Drive.</p><div class="actions"><button id="exportBackup">Exporter la sauvegarde</button><button class="secondary" id="importBackupBtn">Importer une sauvegarde</button><input id="importBackup" class="hidden" type="file" accept="application/json"></div><p class="muted">L'export manuel est disponible dans cette version. Une synchronisation automatique iCloud n'est pas incluse.</p></div>
+</section>
+<footer>Carnet de tir · Données conservées localement sur cet appareil</footer>
+</main>
+<nav class="bottom"><span>Application personnelle · Sauvegardez régulièrement vos données</span></nav>
+
+<script>
+const KEY='carnetDeTirDataV1';
+let db={people:[],arms:[],recipients:[],sessions:[]};
+let current={id:null,date:'',place:'',manager:'',notes:'',participants:[],photos:[]};
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){alert('Les données locales n’ont pas pu être lues. Exportez régulièrement une sauvegarde.')}} 
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert('Espace de stockage insuffisant. Exportez une sauvegarde et réduisez la taille des photos.')}} 
+function switchTab(name){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='session')renderSession();if(name==='directory')renderDirectories();if(name==='history')renderHistory();if(name==='home')renderHome();window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('newSession').onclick=()=>startSession();$('goHistory').onclick=()=>switchTab('history');
+function startSession(s=null){current=s?JSON.parse(JSON.stringify(s)):{id:null,date:new Date().toISOString().slice(0,10),place:'',manager:'',notes:'',participants:[],photos:[]};$('sessionHeading').textContent=s?'Modifier la séance':'Nouvelle séance';$('sessionDate').value=current.date;$('sessionPlace').value=current.place;$('sessionManager').value=current.manager;$('sessionNotes').value=current.notes;switchTab('session')}
+function renderHome(){$('peopleCount').textContent=db.people.length;$('armsCount').textContent=db.arms.length;$('sessionsCount').textContent=db.sessions.length;const s=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];$('lastSession').textContent=s?`${s.date} · ${s.place||'Lieu non précisé'} · ${totalShots(s)} coups`:'Aucune séance enregistrée.'}
+function renderDirectories(){
+ $('peopleList').innerHTML=db.people.map(p=>`<div class="item row"><span>${esc(p.name)}</span><button class="danger fit" data-del-person="${p.id}">Supprimer</button></div>`).join('')||'<p class="muted">Aucun tireur.</p>';
+ $('armsList').innerHTML=db.arms.map(a=>`<div class="item row"><span>${esc(a.name)} <span class="pill">${esc(a.caliber)}</span></span><button class="danger fit" data-del-arm="${a.id}">Supprimer</button></div>`).join('')||'<p class="muted">Aucune arme.</p>';
+ $('recipientsList').innerHTML=db.recipients.map(r=>`<div class="item row"><span>${esc(r.name)}<br><small class="muted">${esc(r.email)}</small></span><button class="danger fit" data-del-rec="${r.id}">Supprimer</button></div>`).join('')||'<p class="muted">Aucun destinataire.</p>';
+ document.querySelectorAll('[data-del-person]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer ce tireur du répertoire ?')){db.people=db.people.filter(x=>x.id!==b.dataset.delPerson);persist()}});
+ document.querySelectorAll('[data-del-arm]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer cette arme du répertoire ?')){db.arms=db.arms.filter(x=>x.id!==b.dataset.delArm);persist()}});
+ document.querySelectorAll('[data-del-rec]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer ce destinataire ?')){db.recipients=db.recipients.filter(x=>x.id!==b.dataset.delRec);persist()}});
+}
+$('addPerson').onclick=()=>{let name=$('personName').value.trim();if(!name)return alert('Saisissez un nom.');db.people.push({id:uid(),name});$('personName').value='';persist()};
+$('addArm').onclick=()=>{let name=$('armName').value.trim(),caliber=$('armCaliber').value.trim();if(!name||!caliber)return alert('Renseignez la désignation et le calibre.');db.arms.push({id:uid(),name,caliber,ref:$('armRef').value.trim()});$('armName').value=$('armCaliber').value=$('armRef').value='';persist()};
+$('addRecipient').onclick=()=>{let name=$('recipientName').value.trim(),email=$('recipientEmail').value.trim();if(!name||!email||!email.includes('@'))return alert('Vérifiez le nom et l’adresse e-mail.');db.recipients.push({id:uid(),name,email});$('recipientName').value=$('recipientEmail').value='';persist()};
+function renderSession(){
+ $('participantSelect').innerHTML='<option value="">Choisir un tireur…</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ $('participantsList').innerHTML=current.participants.map((p,i)=>{let person=db.people.find(x=>x.id===p.personId);return `<div class="item"><div class="row"><strong>${esc(person?.name||'Tireur supprimé')}</strong><button class="danger fit" data-remove-p="${i}">Retirer</button></div>${p.entries.map((e,j)=>{let arm=db.arms.find(x=>x.id===e.armId);return `<div class="row" style="margin-top:8px"><span>${esc(arm?.name||'Arme supprimée')}<br><small class="muted">${esc(arm?.caliber||'Calibre inconnu')}</small></span><label style="margin:0">Coups<input type="number" min="0" step="1" value="${e.shots}" data-shot="${i},${j}"></label><button class="danger fit" data-remove-e="${i},${j}">×</button></div>`}).join('')}<label>Ajouter une arme utilisée</label><div class="row"><select data-arm-select="${i}"><option value="">Choisir une arme…</option>${db.arms.map(a=>`<option value="${a.id}">${esc(a.name)} · ${esc(a.caliber)}</option>`).join('')}</select><button class="secondary fit" data-add-e="${i}">Ajouter</button></div></div>`}).join('')||'<p class="muted">Aucun participant ajouté.</p>';
+ document.querySelectorAll('[data-remove-p]').forEach(b=>b.onclick=()=>{current.participants.splice(+b.dataset.removeP,1);renderSession()});
+ document.querySelectorAll('[data-add-e]').forEach(b=>b.onclick=()=>{let i=+b.dataset.addE,sel=document.querySelector(`[data-arm-select="${i}"]`);if(!sel.value)return alert('Choisissez une arme.');current.participants[i].entries.push({armId:sel.value,shots:0});renderSession()});
+ document.querySelectorAll('[data-remove-e]').forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.removeE.split(',').map(Number);current.participants[i].entries.splice(j,1);renderSession()});
+ document.querySelectorAll('[data-shot]').forEach(inp=>inp.onchange=()=>{let [i,j]=inp.dataset.shot.split(',').map(Number);current.participants[i].entries[j].shots=Math.max(0,parseInt(inp.value||0,10));updateTotals()});
+ $('photoPreview').innerHTML=current.photos.map((p,i)=>`<div><img src="${p.data}" alt="Photo d'observation"><button class="danger" style="width:100%;padding:6px;margin-top:3px" data-del-photo="${i}">Retirer</button></div>`).join('');
+ document.querySelectorAll('[data-del-photo]').forEach(b=>b.onclick=()=>{current.photos.splice(+b.dataset.delPhoto,1);renderSession()});updateTotals();
+}
+$('addParticipant').onclick=()=>{let id=$('participantSelect').value;if(!id)return alert('Choisissez un tireur.');if(current.participants.some(p=>p.personId===id))return alert('Ce tireur est déjà ajouté.');current.participants.push({personId:id,entries:[]});renderSession()};
+function totalShots(s){return s.participants.reduce((n,p)=>n+p.entries.reduce((m,e)=>m+(+e.shots||0),0),0)}
+function updateTotals(){$('shotTotal').textContent=totalShots(current);$('participantTotal').textContent=current.participants.length}
+$('sessionPhotos').onchange=async e=>{for(const f of [...e.target.files]){if(!f.type.startsWith('image/'))continue;const data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});current.photos.push({name:f.name,data})}e.target.value='';renderSession()};
+function collectSession(){current.date=$('sessionDate').value;current.place=$('sessionPlace').value.trim();current.manager=$('sessionManager').value.trim();current.notes=$('sessionNotes').value.trim();if(!current.date)return alert('Indiquez la date de la séance.'),false;if(!current.participants.length)return alert('Ajoutez au moins un participant.'),false;return true}
+$('saveSession').onclick=()=>{if(!collectSession())return;current.id=current.id||uid();let i=db.sessions.findIndex(s=>s.id===current.id);if(i<0)db.sessions.push(JSON.parse(JSON.stringify(current)));else db.sessions[i]=JSON.parse(JSON.stringify(current));persist();alert('Séance enregistrée sur cet iPhone.');switchTab('history')};
+function reportHTML(s){let byCal={};let body=s.participants.map(p=>{let person=db.people.find(x=>x.id===p.personId);let entries=p.entries.map(e=>{let a=db.arms.find(x=>x.id===e.armId);let cal=a?.caliber||'Non précisé';byCal[cal]=(byCal[cal]||0)+(+e.shots||0);return `<tr><td>${esc(a?.name||'Arme non référencée')}</td><td>${esc(cal)}</td><td style="text-align:right">${e.shots}</td></tr>`}).join('');return `<h3>${esc(person?.name||'Tireur')}</h3><table><tr><th>Arme</th><th>Calibre</th><th>Coups</th></tr>${entries}</table>`}).join('');
+let calRows=Object.entries(byCal).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('');
+let photos=s.photos.map(p=>`<figure><img src="${p.data}" style="max-width:100%;max-height:230px"><figcaption>${esc(p.name)}</figcaption></figure>`).join('');
+return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Compte rendu - Carnet de tir</title><style>body{font:14px Arial;margin:28px;color:#172536}h1{font-size:22px;border-bottom:3px solid #2f6d9c;padding-bottom:10px}h2{font-size:17px;margin-top:24px}h3{font-size:15px}table{width:100%;border-collapse:collapse;margin:8px 0 18px}td,th{border:1px solid #ccd5de;padding:8px;text-align:left}th{background:#edf2f6}.total{font-size:20px;font-weight:bold;margin:20px 0}.photos{display:flex;flex-wrap:wrap;gap:12px}figure{width:45%;margin:0}@media print{body{margin:15mm}button{display:none}}</style><h1>CARNET DE TIR — COMPTE RENDU DE SÉANCE</h1><p><b>Date :</b> ${esc(s.date)}<br><b>Lieu :</b> ${esc(s.place||'Non précisé')}<br><b>Responsable :</b> ${esc(s.manager||'Non précisé')}</p><h2>Participants et tirs</h2>${body}<div class="total">Total général : ${totalShots(s)} coups</div><h2>Récapitulatif par calibre</h2><table><tr><th>Calibre</th><th>Nombre de coups</th></tr>${calRows}</table><h2>Observations</h2><p>${esc(s.notes||'Aucune observation')}</p><h2>Photographies</h2><div class="photos">${photos||'Aucune photographie.'}</div><p style="margin-top:35px;color:#687789;font-size:11px">Document généré avec Carnet de tir.</p></html>`}
+$('previewReport').onclick=()=>{if(!collectSession())return;let w=window.open('','_blank');if(!w)return alert('Autorisez les fenêtres surgissantes pour afficher le compte rendu.');w.document.write(reportHTML(current));w.document.close();setTimeout(()=>w.print(),500)};
+function renderHistory(){$('historyList').innerHTML=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="item"><strong>${esc(s.date)} · ${esc(s.place||'Lieu non précisé')}</strong><p class="muted">${s.participants.length} participant(s) · ${totalShots(s)} coups</p><div class="actions"><button class="secondary" data-edit="${s.id}">Ouvrir</button><button data-report="${s.id}">Compte rendu</button><button class="danger" data-delete="${s.id}">Supprimer</button></div></div>`).join('')||'Aucune séance enregistrée.';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startSession(db.sessions.find(s=>s.id===b.dataset.edit)));document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{let s=db.sessions.find(x=>x.id===b.dataset.report),w=window.open('','_blank');if(!w)return alert('Autorisez les fenêtres surgissantes.');w.document.write(reportHTML(s));w.document.close();setTimeout(()=>w.print(),500)});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer définitivement cette séance ?')){db.sessions=db.sessions.filter(s=>s.id!==b.dataset.delete);persist()}})}
+$('exportBackup').onclick=()=>{let blob=new Blob([JSON.stringify(db)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='carnet-de-tir-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBackupBtn').onclick=()=>$('importBackup').click();
+$('importBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.people||!x.arms||!x.sessions)throw Error();if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;db=x;persist();alert('Sauvegarde importée.')}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};
+function renderAll(){renderHome();renderDirectories();renderHistory();if(!$('session').classList.contains('hidden'))renderSession()}
+load();$('sessionDate').value=new Date().toISOString().slice(0,10);renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+# Carnet de tir — prototype PWA
+
+## Contenu
+- `index.html` : application
+- `manifest.webmanifest` : métadonnées d'installation
+- `sw.js` : cache hors connexion
+- `icon-192.png` et `icon-512.png` : icônes
+
+## Installation sur iPhone
+Cette application doit être publiée sur une adresse HTTPS pour que le mode PWA et le service worker fonctionnent.
+1. Publier le contenu de ce dossier sur un hébergement statique HTTPS (par exemple GitHub Pages).
+2. Ouvrir l'adresse dans Safari sur l'iPhone.
+3. Toucher Partager > Sur l'écran d'accueil > Ajouter.
+4. Ouvrir ensuite Carnet de tir depuis son icône.
+
+## Fonctions du prototype
+- Répertoires de tireurs, armes/calibres et destinataires.
+- Création et modification de séances.
+- Saisie des coups par tireur et arme.
+- Ajout de photos dans les données locales.
+- Aperçu imprimable du compte rendu et impression / enregistrement PDF via iOS.
+- Export et import manuel de sauvegarde JSON.
+
+## Limites à connaître
+- Les données sont stockées dans le stockage local du navigateur sur cet iPhone. Elles peuvent être effacées par iOS ou lors d'une suppression des données Safari : exportez régulièrement une sauvegarde.
+- La sauvegarde iCloud automatique n'est pas incluse dans ce prototype. L'export JSON peut être enregistré manuellement dans iCloud Drive via l'app Fichiers.
+- L'envoi direct d'un e-mail avec pièce jointe n'est pas automatisé dans ce prototype. Le PDF est préparé via l'impression/partage iOS ; vous pouvez ensuite le joindre à un e-mail.
+- Les destinataires sont enregistrés, mais la sélection de destinataires et l'envoi intégré restent à développer.
+- Ce prototype est un point de départ à tester, pas une version finale certifiée. Faites une sauvegarde avant toute mise à jour.
+
+## Confidentialité
+Les informations restent sur l'appareil tant que l'utilisateur n'exporte pas ou ne partage pas les fichiers. Ne saisissez que les données personnelles nécessaires et protégez l'accès à l'iPhone.
